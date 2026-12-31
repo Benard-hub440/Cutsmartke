@@ -190,3 +190,8 @@ aside button.active{box-shadow:inset 3px 0 0 var(--accent)}
   .strip-scroll>.strip-row{grid-template-columns:70px 1fr 90px}
   .strip-row em{display:block}
 }
+/* Keyboard focus: specific enough to win over the older outline:0 rules. */
+:is(button,input,select,textarea,summary,a,[tabindex]):focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.plan-upload{position:relative;cursor:pointer}
+.plan-upload input{display:block;position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.plan-upload:focus-within{outline:3px solid var(--text);outline-offset:2px}
