@@ -39,6 +39,7 @@ export default function Bridge(p: Props) {
         <div className="panel-head"><div><span className="kicker emerald-text">STEP TWO</span><h3>Here’s what I understood</h3></div></div>
         {!plan && <><p className="plain-help">Hello! Send me your job and I’ll lay it out here in plain words.</p><button className="outline" onClick={p.onExample}>Try an example</button></>}
         {plan && <div className="plan-read">
+          {plan.message && <p className="plan-hello">{plan.message}</p>}
           {plan.questions.length > 0 && <div className="warn"><strong>Hi there! Just a little more detail, please. Add it to your message and send again:</strong><ul>{plan.questions.map(q => <li key={q}>{q}</li>)}</ul></div>}
 
           {plan.pours.length > 0 && <><h4>Concrete</h4>
