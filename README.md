@@ -38,8 +38,8 @@ reports that it is not set up.
 1. In Vercel, choose **Add New > Project** and import the repository. `vercel.json` sets the build.
 2. Under **Settings > Environment Variables**, add `ANTHROPIC_API_KEY`. Redeploy if you added it after the first build.
 
-Vite's files are served from Vercel's CDN. The Vercel function entry point is not included in this repository,
-so a deployment made from it has the calculators and prices but not the assistant.
+Vite's files are served from Vercel's CDN. `/api/*` runs the Express app in `server/index.ts` as one function,
+through `api/index.ts`. Floor plan images are limited to 3 MB because Vercel rejects requests over 4.5 MB.
 
 On other Node hosts, build with `npm install && npm run build` and start with `npm start`.
 
