@@ -1,18 +1,9 @@
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, resolve, sep } from 'node:path';
+import express, { type ErrorRequestHandler } from 'express';
 import { fileURLToPath } from 'node:url';
-import { ask, parseInput, PublicError } from './assistant.ts';
-
-const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-const PORT = Number(process.env.PORT) || 3000;
-const MAX_BODY = 11 * 1024 * 1024;
-const TYPES: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
-};
+import { ask, parseInput, PublicError } from './assistant.js';
 
 // Every call spends the key owner's money, so the limit covers all visitors together.
+// On Vercel each running instance keeps its own count.
 const recent: number[] = [];
 function takeSlot() {
   const now = Date.now();
@@ -23,52 +14,52 @@ function takeSlot() {
   recent.push(now);
 }
 
-function send(res: ServerResponse, status: number, body: object) {
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-  res.end(JSON.stringify(body));
-}
-
-async function readJson(req: IncomingMessage): Promise<unknown> {
-  // Requiring JSON stops other websites from posting here with a plain form.
-  if (!req.headers['content-type']?.startsWith('application/json')) throw new PublicError(415, 'Send JSON.');
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > MAX_BODY) throw new PublicError(413, 'That upload is too large.');
-    chunks.push(chunk);
-  }
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new PublicError(400, 'The request is not valid JSON.'); }
-}
-
-async function serveFile(pathname: string, res: ServerResponse) {
-  const file = resolve(DIST, '.' + (pathname === '/' ? '/index.html' : decodeURIComponent(pathname)));
-  if (!file.startsWith(resolve(DIST) + sep)) throw new Error('Outside dist');
-  const data = await readFile(file);
-  res.writeHead(200, {
-    'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
-    'Cache-Control': pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
-    'X-Content-Type-Options': 'nosniff',
-  });
-  res.end(data);
-}
-
-createServer(async (req, res) => {
-  try {
-    const { pathname } = new URL(req.url ?? '/', 'http://localhost');
-    if (pathname === '/api/ask') {
-      if (req.method !== 'POST') throw new PublicError(405, 'Use POST.');
-      const input = parseInput(await readJson(req));
-      takeSlot();
-      send(res, 200, { text: await ask(input) });
-      return;
-    }
-    await serveFile(pathname, res);
-  } catch (error) {
-    if (error instanceof PublicError) send(res, error.status, { error: error.message });
-    else send(res, 404, { error: 'Not found' });
-  }
-}).listen(PORT, () => {
-  console.log(`CutSmart KE running on http://localhost:${PORT}`);
-  if (!process.env.ANTHROPIC_API_KEY) console.log('ANTHROPIC_API_KEY is not set: calculators work, the assistant is off.');
+const app = express();
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
 });
+
+app.post('/api/ask', (req, _res, next) => {
+  // Requiring JSON stops other websites from posting here with a plain form.
+  next(req.is('application/json') ? undefined : new PublicError(415, 'Send JSON.'));
+}, express.json({ limit: '4.5mb' }), async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const input = parseInput(req.body);
+  takeSlot();
+  res.json({ text: await ask(input) });
+});
+app.all('/api/ask', () => { throw new PublicError(405, 'Use POST.'); });
+
+// Vercel serves the built frontend itself; locally this server does.
+if (!process.env.VERCEL) {
+  app.use(express.static(fileURLToPath(new URL('../dist/', import.meta.url)), {
+    setHeaders: (res, path) => {
+      res.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    },
+  }));
+}
+
+app.use((_req, res) => { res.status(404).json({ error: 'Not found' }); });
+
+const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
+  if (error instanceof PublicError) return void res.status(error.status).json({ error: error.message });
+  // Errors from express.json carry a type.
+  if (error?.type === 'entity.too.large') return void res.status(413).json({ error: 'That upload is too large.' });
+  if (error?.type === 'entity.parse.failed') return void res.status(400).json({ error: 'The request is not valid JSON.' });
+  console.error('Request failed:', error instanceof Error ? error.message : error);
+  res.status(500).json({ error: 'Something went wrong on the server.' });
+};
+app.use(handleError);
+
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT) || 3000;
+  app.listen(port, error => {
+    if (error) throw error;
+    console.log(`CutSmart KE running on http://localhost:${port}`);
+    if (!process.env.ANTHROPIC_API_KEY) console.log('ANTHROPIC_API_KEY is not set: calculators work, the assistant is off.');
+  });
+}
+
+export default app;

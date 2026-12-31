@@ -1,13 +1,13 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { readFileSync } from 'node:fs';
-import { EXTRACTION_PROMPT } from '../src/extractionPrompt.ts';
+// Relative imports end in .js because Vercel runs the compiled files and keeps these paths as written.
+import { EXTRACTION_PROMPT } from '../src/extractionPrompt.js';
+// Imported, not read from disk, so Vercel includes it in the function.
+import hardware from '../data/hardware_directory.json' with { type: 'json' };
 
 const MODEL = 'claude-sonnet-4-6';
 const SYSTEM_PROMPT = 'You are the CutSmart KE engineering assistant for Kenyan construction sites. Explain 1D cutting-stock layouts for precast concrete slabs and T-beams (including saw-kerf thickness and handling margins), concrete mix batching (such as 1:2:4) in 50 kg cement bags and wheelbarrows, and summarize offline hardware price comparisons from data/hardware_directory.json in KES without inventing live stock or prices. Keep answers concise, practical for site engineers and fundis, and grounded in provided calculation outputs.';
 
-const directory = JSON.parse(readFileSync(new URL('../data/hardware_directory.json', import.meta.url), 'utf8')) as {
-  areas: string[]; notes: string[]; yards: { area: string }[];
-};
+const directory: { areas: string[]; notes: string[]; yards: { area: string }[] } = hardware;
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 type ImageType = (typeof IMAGE_TYPES)[number];

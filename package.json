@@ -6,24 +6,27 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
-    "start": "node --env-file-if-exists=.env server/index.ts",
+    "start": "node --env-file-if-exists=.env --import tsx server/index.ts",
     "preview": "vite preview"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@vitejs/plugin-react": "latest",
+    "express": "^5.3.0",
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "tsx": "^4.23.18",
     "typescript": "latest",
     "vite": "latest"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0"
   },
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22"
   }
 }
