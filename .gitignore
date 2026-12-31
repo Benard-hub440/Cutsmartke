@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# dependencies, build output, caches
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+*.log
+.DS_Store
+Thumbs.db
