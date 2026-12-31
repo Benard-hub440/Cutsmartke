@@ -27,8 +27,8 @@ export default function Bridge(p: Props) {
         <div className="step-number">1</div>
         <div className="panel-head"><div><span className="kicker purple-text">STEP ONE</span><h3>Hi! What are you building today?</h3></div></div>
         <p className="plain-help">Example: “Kesho tunacast slab ya 4m by 6m, unene 150mm, mix 1:2:4. Pia mbao 16 za 2.1m.”</p>
-        <textarea className="big-textarea" value={p.notes} onChange={e => p.setNotes(e.target.value)} />
         <div className="fundi-picks">{FUNDI_MESSAGES.map(m => <button type="button" className="outline" key={m.label} onClick={() => p.pickMessage(m.text)}>{m.label}</button>)}</div>
+        <textarea className="big-textarea" value={p.notes} onChange={e => p.setNotes(e.target.value)} />
         <label className="plan-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={p.onPlanImage} /><Ruler size={16} /><span>{p.planImage ? 'Replace attached floor plan' : 'Attach a clear floor plan / slab drawing'}</span></label>
         {p.planImage && <div className="plan-preview"><img src={p.planImage.data} alt="Attached floor plan preview" /><div><strong>Image ready</strong><small>{p.planImage.name}</small><button type="button" onClick={p.clearPlanImage}><X size={14} /> Remove image</button></div></div>}
         <div className="bridge-actions"><button className="primary" onClick={p.onAsk} disabled={p.busy}><Sparkles size={15} /> {p.busy ? 'Reading your message…' : 'Send'}</button></div>
