@@ -128,3 +128,15 @@ body:has(.compact){background:var(--bg)}
 :root[data-theme=dark] .bar-offcut.reusable{color:var(--on-solid)}
 .vs small,.strip-row b small,.bar-piece small{font-size:var(--t-xs)}
 @media(max-width:520px){.bar-row,.bar-piece,.strip-row,.strip-piece{font-size:var(--t-xs)}}
+/* Navigation */
+aside button.active{box-shadow:inset 3px 0 0 var(--accent)}
+.phone-fixtures{display:none}
+@media(max-width:900px){
+  .mobile-tabs{position:sticky;top:0;z-index:10;gap:4px}
+  .mobile-tabs button{flex:1;font-size:var(--t-m);border-radius:var(--radius-m) var(--radius-m) 0 0;border-bottom:3px solid transparent}
+  .mobile-tabs button.selected{background:var(--surface-muted);border-bottom:3px solid var(--accent);font-weight:700}
+  .phone-fixtures{display:block;margin:-14px 0 16px;font-size:var(--t-s);color:var(--text-3)}
+  .phone-fixtures summary{cursor:pointer;font-weight:600}
+  .phone-fixtures .outline{width:100%;margin-top:8px;text-align:left}
+}
+@media print{.phone-fixtures,.settings{display:none}}
