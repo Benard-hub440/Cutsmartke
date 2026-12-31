@@ -51,3 +51,13 @@
 .vs td small{display:block;font-weight:400}.vs td,.vs th{white-space:normal}.vs td.over{color:#9a5b00;font-weight:700}
 .explain{margin:14px 0}
 .explain p{white-space:pre-wrap;margin:10px 0 0;padding:14px;border:1px solid #d5ded8;border-radius:8px;background:#fff;font-size:13px;line-height:1.55}
+.free-way{margin-top:14px;font-size:12px;color:#5c6b66}
+.free-way summary{cursor:pointer}
+.free-way textarea{display:block;width:100%;height:52px;margin-top:8px;padding:8px;border:1px dashed #b9c6bf;border-radius:7px}
+.plan-read h4{margin:14px 0 6px;font-size:13px}
+.plan-read ul{margin:6px 0 0;padding-left:18px}
+.plan-item{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;padding:11px;border:1px solid #d5ded8;border-radius:8px;background:#fff}
+.plan-item.loaded{border-color:#31745e;background:#eef7ef}
+.plan-item>div{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.plan-item strong{font-size:14px;text-transform:capitalize}
+.plan-item em{display:flex;align-items:center;gap:4px;font-style:normal;font-size:12px;color:#31745e}
