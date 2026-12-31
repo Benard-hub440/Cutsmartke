@@ -125,7 +125,7 @@ body:has(.compact){background:var(--bg)}
 .green-step{color:var(--good-text)}
 .footer-sep{color:var(--text-muted)}
 .bar-offcut.reusable{color:var(--on-highlight)}
-:root[data-theme=dark] .bar-offcut.reusable{color:var(--on-solid)}
+@media screen{:root[data-theme=dark] .bar-offcut.reusable{color:var(--on-solid)}}
 .vs small,.strip-row b small,.bar-piece small{font-size:var(--t-xs)}
 @media(max-width:520px){.bar-row,.bar-piece,.strip-row,.strip-piece{font-size:var(--t-xs)}}
 /* Navigation */
