@@ -21,7 +21,7 @@ const QUOTE_FIELDS: [keyof QuoteInput, string][] = [
 
 function CutStrips({ plan, kerf }: { plan: CutPlan; kerf: number }) {
   const longest = Math.max(1, ...plan.bins.map(b => b.stock));
-  return <>{plan.bins.map((b, i) => {
+  return <div className="strip-scroll" role="region" aria-label="Precast slab / T-beam cut strips" tabIndex={0}>{plan.bins.map((b, i) => {
     const left = b.stock - b.used;
     return <div className="strip-row" key={i}>
       <b>{b.offcut ? 'Yard offcut' : `Stock ${i + 1 - plan.bins.filter(x => x.offcut).length}`}<small>{(b.stock / 1000).toFixed(1)} m</small></b>
@@ -34,7 +34,7 @@ function CutStrips({ plan, kerf }: { plan: CutPlan; kerf: number }) {
       </div></div>
       <em>{Math.round(left)} mm left</em>
     </div>;
-  })}</>;
+  })}</div>;
 }
 
 /** Optional assistant explanation. An answer is hidden once the figures it described change. */
