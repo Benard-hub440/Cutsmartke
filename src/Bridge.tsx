@@ -1,12 +1,16 @@
 import type { ChangeEvent } from 'react';
 import { Check, ChevronRight, Clipboard, Ruler, Sparkles, X } from 'lucide-react';
-import type { Grade, SitePlan } from './sitePlan';
+import type { Grade, Order, SitePlan } from './sitePlan';
+import { FUNDI_MESSAGES } from './examples';
+
+const ITEMS = [['cement', 'bags of cement'], ['sand', 'wheelbarrows of sand'], ['ballast', 'wheelbarrows of ballast']] as const;
 
 type Props = {
   notes: string; setNotes: (v: string) => void;
   planImage: { data: string; name: string } | null;
   onPlanImage: (e: ChangeEvent<HTMLInputElement>) => void; clearPlanImage: () => void;
   busy: boolean; onAsk: () => void;
+  pickMessage: (text: string) => void; needs: Required<Order>;
   copyPrompt: () => void; onReply: (reply: string) => void; onExample: () => void;
   plan: SitePlan | null; ratios: Record<Grade, string>;
   loadedPour: number; loadPour: (i: number) => void;
@@ -24,6 +28,7 @@ export default function Bridge(p: Props) {
         <div className="panel-head"><div><span className="kicker purple-text">STEP ONE</span><h3>Hi! What are you building today?</h3></div></div>
         <p className="plain-help">Example: “Kesho tunacast slab ya 4m by 6m, unene 150mm, mix 1:2:4. Pia mbao 16 za 2.1m.”</p>
         <textarea className="big-textarea" value={p.notes} onChange={e => p.setNotes(e.target.value)} />
+        <div className="fundi-picks">{FUNDI_MESSAGES.map(m => <button type="button" className="outline" key={m.label} onClick={() => p.pickMessage(m.text)}>{m.label}</button>)}</div>
         <label className="plan-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={p.onPlanImage} /><Ruler size={16} /><span>{p.planImage ? 'Replace attached floor plan' : 'Attach a clear floor plan / slab drawing'}</span></label>
         {p.planImage && <div className="plan-preview"><img src={p.planImage.data} alt="Attached floor plan preview" /><div><strong>Image ready</strong><small>{p.planImage.name}</small><button type="button" onClick={p.clearPlanImage}><X size={14} /> Remove image</button></div></div>}
         <div className="bridge-actions"><button className="primary" onClick={p.onAsk} disabled={p.busy}><Sparkles size={15} /> {p.busy ? 'Reading your message…' : 'Send'}</button></div>
@@ -37,10 +42,20 @@ export default function Bridge(p: Props) {
       <div className="panel bridge-panel">
         <div className="step-number green-step">2</div>
         <div className="panel-head"><div><span className="kicker emerald-text">STEP TWO</span><h3>Here’s what I understood</h3></div></div>
-        {!plan && <><p className="plain-help">Hello! Send me your job and I’ll lay it out here in plain words.</p><button className="outline" onClick={p.onExample}>Try an example</button></>}
+        {!plan && <><p className="plain-help">Hello! Send me your job and I’ll lay it out here in plain words.</p><button className="outline" onClick={p.onExample}>Try a saved example</button></>}
         {plan && <div className="plan-read">
           {plan.message && <p className="plan-hello">{plan.message}</p>}
           {plan.questions.length > 0 && <div className="warn"><strong>Hi there! Just a little more detail, please. Add it to your message and send again:</strong><ul>{plan.questions.map(q => <li key={q}>{q}</li>)}</ul></div>}
+
+          {plan.pours.length > 0 && ITEMS.map(([key, unit]) => {
+            const asked = plan.order[key];
+            if (asked === undefined) return null;
+            const gap = asked - p.needs[key];
+            return <div className={`fundi-check ${gap > 0 ? 'over' : gap < 0 ? 'short' : ''}`} key={key}>
+              <strong>{gap > 0 ? `${gap} ${unit} too many` : gap < 0 ? `${-gap} ${unit} short` : `The ${unit} figure is right`}</strong>
+              <span>Fundi asked for {asked}. The job needs {p.needs[key]}.</span>
+            </div>;
+          })}
 
           {plan.pours.length > 0 && <><h4>Concrete</h4>
             {plan.pours.map((c, i) => <div className={`plan-item ${i === p.loadedPour ? 'loaded' : ''}`} key={i}>

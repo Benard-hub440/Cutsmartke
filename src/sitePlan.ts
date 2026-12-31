@@ -4,7 +4,9 @@ export type Material = 'Mbao / Timber' | 'Deformed Rebar' | 'Mabati / Roofing sh
 
 export type Pour = { element: string; length: number; width: number; depth: number; quantity: number; grade: Grade; gradeStated: boolean };
 export type CutGroup = { material: Material; pieces: { length: number; quantity: number }[] };
-export type SitePlan = { message: string; pours: Pour[]; cuts: CutGroup[]; questions: string[] };
+/** Amounts the message asks to buy, keyed like the comparison table. */
+export type Order = Partial<Record<'cement' | 'sand' | 'ballast', number>>;
+export type SitePlan = { order: Order; message: string; pours: Pour[]; cuts: CutGroup[]; questions: string[] };
 
 function normalizeGrade(value: unknown): Grade {
   const text = String(value ?? '').toLowerCase();
@@ -61,7 +63,13 @@ export function readSitePlan(reply: string): SitePlan {
     group.pieces.push({ length, quantity });
   }
 
+  const order: Order = {};
+  for (const [key, field] of [['cement', 'cement_bags'], ['sand', 'sand_wheelbarrows'], ['ballast', 'ballast_wheelbarrows']] as const) {
+    const value = firstNumber(data.order?.[field]);
+    if (Number.isFinite(value)) order[key] = value;
+  }
+
   const message = typeof data.reply === 'string' ? data.reply.trim() : '';
   if (!message && !pours.length && !cuts.length && !questions.length) throw new Error('No plan found');
-  return { message, pours, cuts, questions };
+  return { order, message, pours, cuts, questions };
 }
