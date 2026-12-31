@@ -21,7 +21,7 @@ export default function Bridge(p: Props) {
     <div className="bridge-grid">
       <div className="panel bridge-panel">
         <div className="step-number">1</div>
-        <div className="panel-head"><div><span className="kicker purple-text">STEP ONE</span><h3>Write what is happening on site</h3></div></div>
+        <div className="panel-head"><div><span className="kicker purple-text">STEP ONE</span><h3>Hi! What are you building today?</h3></div></div>
         <p className="plain-help">Example: “Kesho tunacast slab ya 4m by 6m, unene 150mm, mix 1:2:4. Pia mbao 16 za 2.1m.”</p>
         <textarea className="big-textarea" value={p.notes} onChange={e => p.setNotes(e.target.value)} />
         <label className="plan-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={p.onPlanImage} /><Ruler size={16} /><span>{p.planImage ? 'Replace attached floor plan' : 'Attach a clear floor plan / slab drawing'}</span></label>
@@ -36,10 +36,10 @@ export default function Bridge(p: Props) {
 
       <div className="panel bridge-panel">
         <div className="step-number green-step">2</div>
-        <div className="panel-head"><div><span className="kicker emerald-text">STEP TWO</span><h3>Check what CutSmart understood</h3></div></div>
-        {!plan && <><p className="plain-help">Your job will appear here in plain words.</p><button className="outline" onClick={p.onExample}>Try an example</button></>}
+        <div className="panel-head"><div><span className="kicker emerald-text">STEP TWO</span><h3>Here’s what I understood</h3></div></div>
+        {!plan && <><p className="plain-help">Hello! Send me your job and I’ll lay it out here in plain words.</p><button className="outline" onClick={p.onExample}>Try an example</button></>}
         {plan && <div className="plan-read">
-          {plan.questions.length > 0 && <div className="warn"><strong>Please add these to your message and send again:</strong><ul>{plan.questions.map(q => <li key={q}>{q}</li>)}</ul></div>}
+          {plan.questions.length > 0 && <div className="warn"><strong>Hi there! Just a little more detail, please. Add it to your message and send again:</strong><ul>{plan.questions.map(q => <li key={q}>{q}</li>)}</ul></div>}
 
           {plan.pours.length > 0 && <><h4>Concrete</h4>
             {plan.pours.map((c, i) => <div className={`plan-item ${i === p.loadedPour ? 'loaded' : ''}`} key={i}>
