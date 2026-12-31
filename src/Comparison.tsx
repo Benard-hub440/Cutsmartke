@@ -47,14 +47,14 @@ export default function Comparison(props: Props) {
     <h3>Fundi’s order vs what the job needs</h3>
     <p>Type what the fundi would order for this job. CutSmart shows what is over-ordered or short.</p>
     {estimate.example && <div className="warn">EXAMPLE FIGURES for the demo. Replace them with the fundi’s own order.</div>}
-    <div className="vs-scroll"><table>
-      <thead><tr><th>Material</th><th>Fundi orders</th><th className="app-col">Job needs (CutSmart)</th><th>Result</th></tr></thead>
-      <tbody>{c.rows.map(r => <tr key={r.key}>
-        <th>{r.name}<small>{r.unit}</small></th>
-        <td><input type="number" min="0" aria-label={`${r.name} the fundi orders`} value={estimate[`${r.key}-qty`] ?? ''}
+    <div className="vs-scroll"><table role="table">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader">Material</th><th role="columnheader">Fundi orders</th><th role="columnheader" className="app-col">Job needs (CutSmart)</th><th role="columnheader">Result</th></tr></thead>
+      <tbody role="rowgroup">{c.rows.map(r => <tr role="row" key={r.key}>
+        <th role="rowheader">{r.name}<small>{r.unit}</small></th>
+        <td role="cell" data-label="Fundi orders"><input type="number" min="0" aria-label={`${r.name} the fundi orders`} value={estimate[`${r.key}-qty`] ?? ''}
           placeholder={r.order === null ? 'type' : amount(r.order)} onChange={e => setEstimate({ ...estimate, [`${r.key}-qty`]: e.target.value, example: '' })} /></td>
-        <td className="app-col">{amount(r.need)}</td>
-        <td className={r.gap < 0 ? 'short' : r.gap > 0 ? 'over' : r.order === null ? '' : 'gain'}>
+        <td role="cell" data-label="Job needs (CutSmart)" className="app-col">{amount(r.need)}</td>
+        <td role="cell" data-label="Result" className={r.gap < 0 ? 'short' : r.gap > 0 ? 'over' : r.order === null ? '' : 'gain'}>
           {r.order === null ? '—' : r.gap === 0 ? 'Correct' : `${amount(Math.abs(r.gap))} ${r.gap > 0 ? 'too many' : 'short'}`}
           {r.gap !== 0 && <small>{r.gap > 0 ? `${kes(r.value)} wasted money` : `${kes(r.value)} more to buy`}</small>}
         </td>
