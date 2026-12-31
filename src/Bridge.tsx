@@ -6,7 +6,7 @@ type Props = {
   notes: string; setNotes: (v: string) => void;
   planImage: { data: string; name: string } | null;
   onPlanImage: (e: ChangeEvent<HTMLInputElement>) => void; clearPlanImage: () => void;
-  offline: boolean; busy: boolean; onAsk: () => void;
+  busy: boolean; onAsk: () => void;
   copyPrompt: () => void; onReply: (reply: string) => void; onExample: () => void;
   plan: SitePlan | null; ratios: Record<Grade, string>;
   loadedPour: number; loadPour: (i: number) => void;
@@ -27,7 +27,6 @@ export default function Bridge(p: Props) {
         <label className="plan-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={p.onPlanImage} /><Ruler size={16} /><span>{p.planImage ? 'Replace attached floor plan' : 'Attach a clear floor plan / slab drawing'}</span></label>
         {p.planImage && <div className="plan-preview"><img src={p.planImage.data} alt="Attached floor plan preview" /><div><strong>Image ready</strong><small>{p.planImage.name}</small><button type="button" onClick={p.clearPlanImage}><X size={14} /> Remove image</button></div></div>}
         <div className="bridge-actions"><button className="primary" onClick={p.onAsk} disabled={p.busy}><Sparkles size={15} /> {p.busy ? 'Reading your message…' : 'Send'}</button></div>
-        {p.offline && <div className="image-help">Sending needs internet: turn the Offline switch off first.</div>}
         <details className="free-way"><summary>No connection set up? Use the free Claude app</summary>
           <p>1. Copy your message. 2. Paste it into Claude. 3. Paste Claude’s answer in the box below; it loads straight away.</p>
           <button className="outline" onClick={p.copyPrompt}><Clipboard size={15} /> Copy message for Claude</button>
