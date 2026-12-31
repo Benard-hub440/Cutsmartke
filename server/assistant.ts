@@ -6,6 +6,8 @@ import hardware from '../data/hardware_directory.json' with { type: 'json' };
 
 const MODEL = 'claude-sonnet-4-6';
 const SYSTEM_PROMPT = 'You are the CutSmart KE engineering assistant for Kenyan construction sites. Explain 1D cutting-stock layouts for precast concrete slabs and T-beams (including saw-kerf thickness and handling margins), concrete mix batching (such as 1:2:4) in 50 kg cement bags and wheelbarrows, and summarize offline hardware price comparisons from data/hardware_directory.json in KES without inventing live stock or prices. Keep answers concise, practical for site engineers and fundis, and grounded in provided calculation outputs.';
+// Kept separate so the role prompt above stays word for word.
+const TONE = 'Be friendly, calm and encouraging, like a patient colleague on site. Never blame the user or sound alarmed; when something is missing or looks wrong, gently say what to do next. Keep to the output format each request asks for.';
 
 const directory: { areas: string[]; notes: string[]; yards: { area: string }[] } = hardware;
 
@@ -71,7 +73,7 @@ export async function ask(input: AskInput): Promise<string> {
     const response = await client.messages.create({
       model: MODEL,
       max_tokens: input.mode === 'extract' ? 4000 : 1500,
-      system: SYSTEM_PROMPT,
+      system: `${SYSTEM_PROMPT}\n\n${TONE}`,
       messages: [{ role: 'user', content: userContent(input) }],
     });
     if (response.stop_reason === 'refusal') throw new PublicError(502, 'Claude declined to answer this request.');
