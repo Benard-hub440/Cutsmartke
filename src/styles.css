@@ -140,3 +140,11 @@ aside button.active{box-shadow:inset 3px 0 0 var(--accent)}
   .phone-fixtures .outline{width:100%;margin-top:8px;text-align:left}
 }
 @media print{.phone-fixtures,.settings{display:none}}
+/* Describe your job */
+.send-button{min-width:180px;min-height:48px;justify-content:center;font-size:var(--t-l)}
+.answer-panel{scroll-margin-top:64px}
+.fundi-check{border-width:3px}
+.fundi-check strong{font-size:calc(26px*var(--fs));line-height:1.2}
+.fundi-check span{font-size:var(--t-m)}
+.fundi-picks .outline{flex:1 1 150px;justify-content:center}
+@media(max-width:520px){.send-button{width:100%}}

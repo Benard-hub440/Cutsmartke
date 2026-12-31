@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react';
+import { useEffect, useRef, type ChangeEvent } from 'react';
 import { Check, ChevronRight, Clipboard, Ruler, Sparkles, X } from 'lucide-react';
 import type { Grade, Order, SitePlan } from './sitePlan';
 import { FUNDI_MESSAGES } from './examples';
@@ -20,6 +20,12 @@ type Props = {
 
 export default function Bridge(p: Props) {
   const { plan } = p;
+  // On narrow screens step two is below step one, so bring a new answer into view.
+  const answer = useRef<HTMLDivElement>(null), shown = useRef(plan);
+  useEffect(() => {
+    if (plan && plan !== shown.current && matchMedia('(max-width:900px)').matches) answer.current?.scrollIntoView();
+    shown.current = plan;
+  }, [plan]);
   return <section>
     <div className="bridge-intro"><div className="bridge-intro-icon"><Sparkles size={20} /></div><div><strong>English, Kiswahili, Sheng, or a floor plan</strong><span>Say what you are building. CutSmart fills in the concrete and cutting screens for you.</span></div><span className="pill purple-pill">NO GUESSING</span></div>
     <div className="bridge-grid">
@@ -31,7 +37,7 @@ export default function Bridge(p: Props) {
         <textarea className="big-textarea" value={p.notes} onChange={e => p.setNotes(e.target.value)} />
         <label className="plan-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={p.onPlanImage} /><Ruler size={16} /><span>{p.planImage ? 'Replace attached floor plan' : 'Attach a clear floor plan / slab drawing'}</span></label>
         {p.planImage && <div className="plan-preview"><img src={p.planImage.data} alt="Attached floor plan preview" /><div><strong>Image ready</strong><small>{p.planImage.name}</small><button type="button" onClick={p.clearPlanImage}><X size={14} /> Remove image</button></div></div>}
-        <div className="bridge-actions"><button className="primary" onClick={p.onAsk} disabled={p.busy}><Sparkles size={15} /> {p.busy ? 'Reading your message…' : 'Send'}</button></div>
+        <div className="bridge-actions"><button className="primary send-button" onClick={p.onAsk} disabled={p.busy}><Sparkles size={15} /> {p.busy ? 'Reading your message…' : 'Send'}</button></div>
         <details className="free-way"><summary>No connection set up? Use the free Claude app</summary>
           <p>1. Copy your message. 2. Paste it into Claude. 3. Paste Claude’s answer in the box below; it loads straight away.</p>
           <button className="outline" onClick={p.copyPrompt}><Clipboard size={15} /> Copy message for Claude</button>
@@ -39,7 +45,7 @@ export default function Bridge(p: Props) {
         </details>
       </div>
 
-      <div className="panel bridge-panel">
+      <div className="panel bridge-panel answer-panel" ref={answer}>
         <div className="step-number green-step">2</div>
         <div className="panel-head"><div><span className="kicker emerald-text">STEP TWO</span><h3>Here’s what I understood</h3></div></div>
         {!plan && <><p className="plain-help">Hello! Send me your job and I’ll lay it out here in plain words.</p><button className="outline" onClick={p.onExample}>Try a saved example</button></>}
